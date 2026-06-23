@@ -1,0 +1,27 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+db.sqlite3
+
+# Vue/Node
+Vue/node_modules/
+Vue/dist/
+Vue/.cache
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Build
+*.egg-info/
+dist/
+build/

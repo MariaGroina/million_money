@@ -1,0 +1,125 @@
+﻿const PlayerPanel = {
+  name: 'PlayerPanel',
+  props: { players: { type: Array, required: true } },
+  methods: { money },
+  template: `
+    <section class="info-panel player-panel">
+      <div class="panel-title">
+        <span>玩家窗口</span>
+        <strong>{{ players.length }}</strong>
+      </div>
+      <div class="player-list">
+        <article v-for="player in players" :key="player.code" class="player-row" :class="{ you: player.isYou }">
+          <div class="player-main">
+            <strong>{{ player.code }}</strong>
+            <span>{{ player.nickname }}</span>
+            <em v-if="player.isYou">自己</em>
+          </div>
+          <div class="player-meta">
+            <span>筹码箱：{{ player.selectedBoxId ? player.selectedBoxId + '号' : player.hasPendingChoice ? '判定中' : '未选择' }}</span>
+            <span>金额：{{ money(player.balance) }}</span>
+            <span>状态：{{ player.status === 'sold' ? '已出售' : '游戏中' }}</span>
+            <span>历史：{{ player.openedHistory.length ? player.openedHistory.join(', ') : '-' }}</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  `
+}
+
+const RoomLog = {
+  name: 'RoomLog',
+  props: { logs: { type: Array, required: true } },
+  template: `
+    <section class="info-panel log-panel">
+      <div class="panel-title">
+        <span>房间记录</span>
+        <strong>{{ logs.length }}</strong>
+      </div>
+      <div class="log-list">
+        <p v-for="(log, index) in logs.slice().reverse()" :key="index">{{ log }}</p>
+      </div>
+    </section>
+  `
+}
+
+const HistoryPanel = {
+  name: 'HistoryPanel',
+  props: {
+    game: { type: Object, required: true },
+    multi: { type: Boolean, default: false }
+  },
+  methods: {
+    money,
+    formatSeconds(seconds) {
+      const min = Math.floor(seconds / 60)
+      const sec = seconds % 60
+      return `${min}分${sec}秒`
+    }
+  },
+  computed: {
+    playerSummary() {
+      if (!this.multi) {
+        return [
+          `筹码箱：${this.game.selectedBoxId}号`,
+          `实际到手：${money(this.game.receivedAmount || 0)}`,
+          `箱内金额：${money(this.game.selectedAmount || 0)}`
+        ]
+      }
+      return this.game.players.map(player => {
+        const mark = player.isYou ? '（自己）' : ''
+        return `${player.code}${mark} ${player.nickname}：${player.selectedBoxId || '-'}号，实际到手${money(player.receivedAmount || 0)}`
+      })
+    }
+  },
+  template: `
+    <section class="info-panel history-panel">
+      <div class="panel-title">
+        <span>结算记录</span>
+        <strong>{{ formatSeconds(game.playedSeconds || 0) }}</strong>
+      </div>
+      <div class="summary-list">
+        <p v-for="item in playerSummary" :key="item">{{ item }}</p>
+      </div>
+      <div class="settlement-list">
+        <p v-for="item in game.settlementSequence" :key="item.step + '-' + item.boxId + '-' + (item.player || '')">{{ item.player || item.opener || '玩家' }} 开启{{ item.boxId }}号箱，金额{{ money(item.amount) }}</p>
+      </div>
+    </section>
+  `
+}
+
+const LeaderBoard = {
+  name: 'LeaderBoard',
+  props: { players: { type: Array, required: true } },
+  methods: {
+    money,
+    openedSummary(player) {
+      if (!player.openedHistory || !player.openedHistory.length) return '-'
+      return player.openedHistory.join('\u2192')
+    }
+  },
+  computed: {
+    sortedPlayers() {
+      return [...this.players].sort((a, b) => (b.balance || 0) - (a.balance || 0))
+    }
+  },
+  template: `
+    <section class="info-panel leaderboard-panel">
+      <div class="panel-title">
+        <span>排行榜</span>
+        <strong>{{ players.filter(p => p.status === 'sold' || p.status === 'active').length }}</strong>
+      </div>
+      <div class="leaderboard-list">
+        <article v-for="player in sortedPlayers" :key="player.code" class="leaderboard-row" :class="{ you: player.isYou }">
+          <div class="leaderboard-rank">{{ player.seat }}</div>
+          <div class="leaderboard-info">
+            <span class="leaderboard-code">{{ player.code }}</span>
+            <span class="leaderboard-nickname">{{ player.nickname }}</span>
+          </div>
+          <div class="leaderboard-amount">{{ money(player.balance) }}</div>
+          <div class="leaderboard-history">{{ openedSummary(player) }}</div>
+        </article>
+      </div>
+    </section>
+  `
+}

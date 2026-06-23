@@ -1,0 +1,6 @@
+﻿content = open("Vue/src/App.vue", encoding="utf-8").read()
+content = content.replace("showLargeScreen = true>" + chr(25490) + chr(34892) + chr(27036), "showLargeScreen = true>" + chr(22823) + chr(23631) + chr(24149))
+content = content.replace('}"', '}')
+content = content.replace('}> }">', '}">')
+open("Vue/src/App.vue", "w", encoding="utf-8", newline="").write(content)
+print("Fixed: line 11, line 409")

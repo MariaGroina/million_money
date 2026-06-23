@@ -1,0 +1,31 @@
+-  Building for production...
+ ERROR  Error: Build failed with errors.
+Error: Build failed with errors.
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\@vue\cli-service\lib\commands\build\index.js:207:23
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\webpack.js:243:7
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\errors\HookWebpackError.js:101:2
+    at Hook.eval [as callAsync] (eval at create (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\HookCodeFactory.js:31:10), <anonymous>:6:1)
+    at Hook.CALL_ASYNC_DELEGATE [as _callAsync] (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\Hook.js:21:14)
+    at Cache.shutdown (O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Cache.js:179:23)
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compiler.js:1471:15
+    at Hook.eval [as callAsync] (eval at create (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\HookCodeFactory.js:31:10), <anonymous>:6:1)
+    at Hook.CALL_ASYNC_DELEGATE [as _callAsync] (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\Hook.js:21:14)
+    at Compiler.close (O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compiler.js:1459:23)
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\webpack.js:242:15
+    at finalCallback (O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compiler.js:559:32)
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compiler.js:584:13
+    at Hook.eval [as callAsync] (eval at create (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\HookCodeFactory.js:31:10), <anonymous>:24:1)
+    at Hook.CALL_ASYNC_DELEGATE [as _callAsync] (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\Hook.js:21:14)
+    at onCompiled (O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compiler.js:582:21)
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compiler.js:1436:17
+    at Hook.eval [as callAsync] (eval at create (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\HookCodeFactory.js:31:10), <anonymous>:6:1)
+    at Hook.CALL_ASYNC_DELEGATE [as _callAsync] (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\Hook.js:21:14)
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compiler.js:1432:33
+    at finalCallback (O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compilation.js:3291:11)
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compilation.js:3637:11
+    at Hook.eval [as callAsync] (eval at create (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\HookCodeFactory.js:31:10), <anonymous>:6:1)
+    at Hook.CALL_ASYNC_DELEGATE [as _callAsync] (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\Hook.js:21:14)
+    at O:\Awork\PycharmProjects\million_money\Vue\node_modules\webpack\lib\Compilation.js:3630:38
+    at eval (eval at create (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\HookCodeFactory.js:31:10), <anonymous>:15:1)
+    at eval (eval at create (O:\Awork\PycharmProjects\million_money\Vue\node_modules\tapable\lib\HookCodeFactory.js:31:10), <anonymous>:14:1)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

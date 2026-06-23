@@ -1,0 +1,275 @@
+[
+  {
+    "id": "fbd5d48a46b9",
+    "mode": "single",
+    "date": "2026-06-23 13:52",
+    "startedAt": 1782193926,
+    "endedAt": 1782193941,
+    "playedSeconds": 15,
+    "sold": false,
+    "receivedAmount": 30000,
+    "selectedBoxId": 1,
+    "selectedAmount": 30000,
+    "rounds": [
+      {
+        "round": 1,
+        "opened": [
+          {
+            "boxId": 2,
+            "amount": 6000
+          },
+          {
+            "boxId": 3,
+            "amount": 800
+          },
+          {
+            "boxId": 4,
+            "amount": 9000
+          },
+          {
+            "boxId": 5,
+            "amount": 2000
+          },
+          {
+            "boxId": 6,
+            "amount": 900000
+          },
+          {
+            "boxId": 7,
+            "amount": 90000
+          }
+        ],
+        "offer": 32000
+      },
+      {
+        "round": 2,
+        "opened": [
+          {
+            "boxId": 8,
+            "amount": 300000
+          },
+          {
+            "boxId": 9,
+            "amount": 5000
+          },
+          {
+            "boxId": 10,
+            "amount": 20000
+          },
+          {
+            "boxId": 11,
+            "amount": 400
+          },
+          {
+            "boxId": 12,
+            "amount": 3000
+          }
+        ],
+        "offer": 56000
+      },
+      {
+        "round": 3,
+        "opened": [
+          {
+            "boxId": 13,
+            "amount": 200000
+          },
+          {
+            "boxId": 14,
+            "amount": 10
+          },
+          {
+            "boxId": 15,
+            "amount": 40000
+          },
+          {
+            "boxId": 16,
+            "amount": 400000
+          }
+        ],
+        "offer": 72000
+      },
+      {
+        "round": 4,
+        "opened": [
+          {
+            "boxId": 17,
+            "amount": 800000
+          },
+          {
+            "boxId": 18,
+            "amount": 5
+          },
+          {
+            "boxId": 19,
+            "amount": 500000
+          }
+        ],
+        "offer": 14000
+      },
+      {
+        "round": 5,
+        "opened": [
+          {
+            "boxId": 20,
+            "amount": 50
+          },
+          {
+            "boxId": 21,
+            "amount": 70000
+          }
+        ],
+        "offer": 13000
+      },
+      {
+        "round": 6,
+        "opened": [
+          {
+            "boxId": 22,
+            "amount": 4000
+          }
+        ],
+        "offer": 18000
+      },
+      {
+        "round": 7,
+        "opened": [
+          {
+            "boxId": 23,
+            "amount": 7000
+          }
+        ],
+        "offer": 22000
+      },
+      {
+        "round": 8,
+        "opened": [
+          {
+            "boxId": 24,
+            "amount": 700
+          }
+        ],
+        "offer": 32000
+      },
+      {
+        "round": 9,
+        "opened": [
+          {
+            "boxId": 25,
+            "amount": 50000
+          }
+        ],
+        "offer": 24000
+      }
+    ],
+    "settlementSequence": [
+      {
+        "step": "open_player_box",
+        "boxId": 1,
+        "amount": 30000
+      }
+    ],
+    "boxAmounts": [
+      {
+        "boxId": 1,
+        "amount": 30000
+      },
+      {
+        "boxId": 2,
+        "amount": 6000
+      },
+      {
+        "boxId": 3,
+        "amount": 800
+      },
+      {
+        "boxId": 4,
+        "amount": 9000
+      },
+      {
+        "boxId": 5,
+        "amount": 2000
+      },
+      {
+        "boxId": 6,
+        "amount": 900000
+      },
+      {
+        "boxId": 7,
+        "amount": 90000
+      },
+      {
+        "boxId": 8,
+        "amount": 300000
+      },
+      {
+        "boxId": 9,
+        "amount": 5000
+      },
+      {
+        "boxId": 10,
+        "amount": 20000
+      },
+      {
+        "boxId": 11,
+        "amount": 400
+      },
+      {
+        "boxId": 12,
+        "amount": 3000
+      },
+      {
+        "boxId": 13,
+        "amount": 200000
+      },
+      {
+        "boxId": 14,
+        "amount": 10
+      },
+      {
+        "boxId": 15,
+        "amount": 40000
+      },
+      {
+        "boxId": 16,
+        "amount": 400000
+      },
+      {
+        "boxId": 17,
+        "amount": 800000
+      },
+      {
+        "boxId": 18,
+        "amount": 5
+      },
+      {
+        "boxId": 19,
+        "amount": 500000
+      },
+      {
+        "boxId": 20,
+        "amount": 50
+      },
+      {
+        "boxId": 21,
+        "amount": 70000
+      },
+      {
+        "boxId": 22,
+        "amount": 4000
+      },
+      {
+        "boxId": 23,
+        "amount": 7000
+      },
+      {
+        "boxId": 24,
+        "amount": 700
+      },
+      {
+        "boxId": 25,
+        "amount": 50000
+      }
+    ]
+  }
+]

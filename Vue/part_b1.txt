@@ -1,0 +1,58 @@
+﻿<script>
+import coinIcon from './assets/coin.svg'
+import chestIcon from './assets/chest.svg'
+
+const AmountBoard = {
+  name: 'AmountBoard',
+  props: {
+    amounts: { type: Array, required: true },
+    large: { type: Boolean, default: false }
+  },
+  methods: { money },
+  template: `
+    <section class="info-panel amount-panel" :class="{ 'large-screen': large }">
+      <div class="panel-title">
+        <span>金额大屏</span>
+        <strong>{{ amounts.filter(item => !item.opened).length }}个未公布</strong>
+      </div>
+      <div class="amount-grid">
+        <span v-for="item in amounts" :key="item.key || item.amount" class="amount-chip" :class="{ dimmed: item.opened }">
+          <img class="coin-icon" :src="coinIcon" alt="">
+          <span>{{ money(item.amount) }}</span>
+        </span>
+      </div>
+    </section>
+  `
+}
+
+const OfferModal = {
+  name: 'OfferModal',
+  props: {
+    amount: { type: Number, default: null },
+    title: { type: String, required: true },
+    note: { type: String, default: '' },
+    disabled: { type: Boolean, default: false },
+    actionable: { type: Boolean, default: true }
+  },
+  emits: ['accept', 'reject'],
+  data() { return { coinIcon } },
+  methods: { money },
+  template: `
+    <div class="modal-backdrop">
+      <section class="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-title">
+        <p class="eyebrow">裁判报价</p>
+        <h2 id="offer-title">{{ title }}</h2>
+        <div class="offer-amount">
+          <img class="coin-icon" :src="coinIcon" alt="">
+          <span>{{ amount == null ? '-' : money(amount) }}</span>
+        </div>
+        <p class="offer-note">{{ note }}</p>
+        <div class="offer-modal-actions" v-if="actionable">
+          <button class="primary-button" type="button" :disabled="disabled" @click="$emit('accept')">同意出售</button>
+          <button class="ghost-button" type="button" :disabled="disabled" @click="$emit('reject')">拒绝，进入下一轮</button>
+        </div>
+        <div class="offer-waiting" v-else>等待其他玩家选择</div>
+      </section>
+    </div>
+  `
+}

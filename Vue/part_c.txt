@@ -1,0 +1,208 @@
+﻿function money(value) {
+  if (value == null || Number.isNaN(Number(value))) return '-'
+  const normalized = String(Math.trunc(Number(value)))
+  const sign = normalized.startsWith('-') ? '-' : ''
+  const digits = sign ? normalized.slice(1) : normalized
+  const groups = []
+  for (let index = digits.length; index > 0; index -= 4) {
+    groups.unshift(digits.slice(Math.max(0, index - 4), index))
+  }
+  return `${sign}${groups.join(',')} 元`
+}
+
+export default {
+  components: {
+    AmountBoard,
+    OfferModal,
+    JudgePanel,
+    PlayerPanel,
+    RoomLog,
+    HistoryPanel,
+    LeaderBoard
+  },
+  data() {
+    return {
+      view: 'home',
+      singleGame: null,
+      room: null,
+      token: localStorage.getItem('moneyGameToken') || '',
+      loading: false,
+      message: '',
+      showLargeScreen: false,
+      poller: null,
+      multiForm: {
+        nickname: localStorage.getItem('moneyGameNickname') || '',
+        code: '',
+        people: 2,
+        first: 3
+      },
+      joinForm: {
+        nickname: localStorage.getItem('moneyGameNickname') || '',
+        code: ''
+      },
+      peopleOptions: [2, 3, 4, 5, 6, 7, 8],
+      firstOptions: [1, 2, 3, 4, 5, 6, 7, 8],
+      chestIcon
+    }
+  },
+  computed: {
+    showLargeScreenBtn() {
+      return (this.view === 'singleGame' && this.singleGame) || (this.view === 'multiRoom' && this.room)
+    },
+    activeAmounts() {
+      if (this.view === 'singleGame' && this.singleGame) return this.singleGame.amountBoard
+      if (this.view === 'multiRoom' && this.room) return this.room.amountBoard
+      return []
+    },
+    modeTitle() {
+      if (this.view === 'singleGame') return '单人模式'
+      if (this.view === 'multiRoom') return '多人房间'
+      if (this.view === 'multiLobby') return '多人模式'
+      return ''
+    },
+    you() {
+      if (!this.room) return null
+      return this.room.players.find(player => player.isYou) || null
+    },
+    currentTurnText() {
+      if (!this.room) return '-'
+      if (this.room.phase === 'lobby') return '等待玩家'
+      if (this.room.phase === 'choose_box') return '选筹码箱'
+      if (this.room.currentTurn) return `${this.room.currentTurn.code}${this.room.currentTurn.isYou ? '（你）' : ''}`
+      if (this.room.phase === 'offer') return '裁判报价'
+      if (this.room.phase === 'finished') return '已结算'
+      return '-'
+    },
+    canDecideMulti() {
+      return Boolean(this.room && this.room.phase === 'offer' && this.you && this.you.status === 'active' && !this.you.hasDecided)
+    },
+    multiDecisionNote() {
+      if (!this.room || this.room.phase !== 'offer' || !this.you) return ''
+      if (this.you.status === 'sold') return '你已经出售，等待其他玩家决定。'
+      if (this.you.hasDecided) return '你已完成本轮选择，等待其他玩家。'
+      return ''
+    },
+    showOfferModal() {
+      if (this.view === 'singleGame' && this.singleGame) return this.singleGame.phase === 'offer'
+      if (this.view === 'multiRoom' && this.room) return this.room.phase === 'offer'
+      return false
+    },
+    activeOfferAmount() {
+      if (this.view === 'singleGame' && this.singleGame) return this.singleGame.currentOffer
+      if (this.view === 'multiRoom' && this.you) return this.you.currentOffer
+      return null
+    },
+    offerModalTitle() {
+      if (this.view === 'singleGame' && this.singleGame) return '第${this.singleGame.round}轮报价'
+      if (this.view === 'multiRoom' && this.room) return '第${this.room.round}轮给你的报价'
+      return '裁判报价'
+    },
+    offerModalNote() {
+      if (this.view === 'singleGame') return '同意后立即进入结算；拒绝后进入下一轮开箱。'
+      if (!this.you) return '等待房间同步。'
+      if (this.you.status === 'sold') return '你已经出售，等待其他玩家完成本轮报价选择。'
+      const progress = this.room.offerStatus ? '已选择 ${this.room.offerStatus.decided}/${this.room.offerStatus.total}。' : ''
+      if (this.you.hasDecided) return '你已完成本轮选择，等待其他玩家。${progress}'
+      return '同意后你的金额变为报价，拒绝后继续下一轮；所有玩家选择后游戏推进。${progress}'
+    },
+    offerModalActionable() {
+      if (this.view === 'singleGame') return true
+      return this.canDecideMulti
+    }
+  },
+  beforeUnmount() {
+    this.stopPolling()
+  },
+  methods: {
+    money,
+    setMessage(text) {
+      this.message = text
+      if (text) { clearTimeout(this.messageTimer); this.messageTimer = setTimeout(() => { this.message = '' }, 2600) }
+    },
+    async run(action, silent = false) {
+      if (this.loading && !silent) return
+      this.loading = true
+      try { await action() } catch (error) { this.setMessage(error.message) }
+      finally { this.loading = false }
+    },
+    goHome() { this.stopPolling(); this.view = 'home'; this.singleGame = null; this.room = null },
+    phaseLabel(phase) {
+      const labels = { lobby: '等待加入', choose_box: '选择筹码箱', open_boxes: '开箱轮次', offer: '裁判报价', finished: '结算完成' }
+      return labels[phase] || phase
+    },
+    boxClass(box) { return { opened: box.opened, selected: Boolean(box.selectedBy), hidden: box.amount == null } },
+    canClickSingleBox(box) {
+      if (this.loading || !this.singleGame) return false
+      if (this.singleGame.phase === 'choose_box') return true
+      if (this.singleGame.phase === 'open_boxes') return !box.opened && !box.selectedBy
+      return false
+    },
+    handleSingleBox(box) { if (this.singleGame.phase === 'choose_box') { this.selectSingleBox(box.id); return } if (this.singleGame.phase === 'open_boxes') this.openSingleBox(box.id) },
+    async startSingle() {
+      this.stopPolling()
+      await this.run(async () => {
+        const data = await this.api('/single/start/', { method: 'POST' })
+        this.singleGame = data.game; this.view = 'singleGame'
+      })
+    },
+    async selectSingleBox(boxId) { await this.run(async () => { const data = await this.api('/single/' + this.singleGame.id + '/select/', { method: 'POST', body: { boxId } }); this.singleGame = data.game }) },
+    async openSingleBox(boxId) { await this.run(async () => { const data = await this.api('/single/' + this.singleGame.id + '/open/', { method: 'POST', body: { boxId } }); this.singleGame = data.game }) },
+    async decideSingle(accept) { await this.run(async () => { const data = await this.api('/single/' + this.singleGame.id + '/decision/', { method: 'POST', body: { accept } }); this.singleGame = data.game }) },
+    async api(path, options = {}) {
+      const response = await fetch('/api' + path, {
+        method: options.method || 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        body: options.body ? JSON.stringify(options.body) : undefined
+      })
+      const raw = await response.text()
+      let data = null
+      try { data = raw ? JSON.parse(raw) : {} } catch (error) { throw new Error('接口返回格式错误') }
+      if (!data.ok) throw new Error(data.error || '操作失败')
+      return data
+    },
+    rememberPlayer(nickname, token) {
+      localStorage.setItem('moneyGameNickname', nickname)
+      localStorage.setItem('moneyGameToken', token)
+      this.token = token; this.multiForm.nickname = nickname; this.joinForm.nickname = nickname
+    },
+    async createRoom() { await this.run(async () => {
+      const data = await this.api('/rooms/create/', { method: 'POST', body: { nickname: this.multiForm.nickname, code: this.multiForm.code, people: this.multiForm.people, first: this.multiForm.first } })
+      this.room = data.room; this.rememberPlayer(this.multiForm.nickname, data.token); this.view = 'multiRoom'; this.startPolling()
+    })},
+    async joinRoom() { await this.run(async () => {
+      const data = await this.api('/rooms/join/', { method: 'POST', body: { nickname: this.joinForm.nickname, code: this.joinForm.code } })
+      this.room = data.room; this.rememberPlayer(this.joinForm.nickname, data.token); this.view = 'multiRoom'; this.startPolling()
+    })},
+    startPolling() { this.stopPolling(); this.poller = setInterval(() => { this.refreshRoom(true) }, 1500) },
+    stopPolling() { if (this.poller) { clearInterval(this.poller); this.poller = null } },
+    async refreshRoom(silent = false) { if (!this.room || !this.token) return; await this.run(async () => {
+      const data = await this.api('/rooms/' + this.room.code + '/?token=' + encodeURIComponent(this.token))
+      this.room = data.room; if (this.room.phase === 'finished') this.stopPolling()
+    }, silent) },
+    canClickMultiBox(box) {
+      if (this.loading || !this.room || !this.you) return false
+      if (this.room.phase === 'choose_box') return !this.you.selectedBoxId && !this.you.hasPendingChoice && !box.selectedBy
+      if (this.room.phase === 'open_boxes') return Boolean(this.room.currentTurn && this.room.currentTurn.isYou && !box.opened && !box.selectedBy)
+      return false
+    },
+    handleMultiBox(box) {
+      if (this.room.phase === 'choose_box') { this.chooseMultiBox(box.id); return }
+      if (this.room.phase === 'open_boxes') this.openMultiBox(box.id)
+    },
+    async chooseMultiBox(boxId) { await this.run(async () => {
+      const data = await this.api('/rooms/' + this.room.code + '/select/', { method: 'POST', body: { token: this.token, boxId } })
+      this.room = data.room
+    })},
+    async openMultiBox(boxId) { await this.run(async () => {
+      const data = await this.api('/rooms/' + this.room.code + '/open/', { method: 'POST', body: { token: this.token, boxId } })
+      this.room = data.room
+    })},
+    async decideMulti(accept) { await this.run(async () => {
+      const data = await this.api('/rooms/' + this.room.code + '/decision/', { method: 'POST', body: { token: this.token, accept } })
+      this.room = data.room; if (this.room.phase === 'finished') this.stopPolling()
+    })},
+    acceptActiveOffer() { if (this.view === 'singleGame') { this.decideSingle(true); return } if (this.view === 'multiRoom') this.decideMulti(true) },
+    rejectActiveOffer() { if (this.view === 'singleGame') { this.decideSingle(false); return } if (this.view === 'multiRoom') this.decideMulti(false) }
+  }
+}
+</script>

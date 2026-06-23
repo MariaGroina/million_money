@@ -1,0 +1,40 @@
+﻿const JudgePanel = {
+  name: 'JudgePanel',
+  props: {
+    phase: { type: String, required: true },
+    rounds: { type: Array, required: true },
+    currentOffer: { type: Number, default: null },
+    disabled: { type: Boolean, default: false },
+    decisionNote: { type: String, default: '' },
+    hideActions: { type: Boolean, default: false }
+  },
+  emits: ['accept', 'reject'],
+  methods: {
+    money,
+    openedText(round) {
+      if (!round || !round.opened || !round.opened.length) return '暂无开箱'
+      return round.opened.map(item => `${item.boxId}号 ${money(item.amount)}`).join(' / ')
+    }
+  },
+  template: `
+    <section class="info-panel judge-panel">
+      <div class="panel-title">
+        <span>裁判报价</span>
+        <strong>{{ currentOffer == null ? '-' : money(currentOffer) }}</strong>
+      </div>
+      <div class="offer-actions" v-if="phase === 'offer' && !hideActions">
+        <button class="primary-button" type="button" :disabled="disabled" @click="$emit('accept')">出售</button>
+        <button class="ghost-button" type="button" :disabled="disabled" @click="$emit('reject')">不出售</button>
+      </div>
+      <p v-if="decisionNote" class="note">{{ decisionNote }}</p>
+      <div class="round-list">
+        <article v-for="round in rounds" :key="round.round" class="round-card">
+          <div><strong>第{{ round.round }}轮</strong><span>{{ round.offer == null && (!round.offers || !round.offers.length) ? '等待报价' : '已报价' }}</span></div>
+          <p>{{ openedText(round) }}</p>
+          <em v-if="round.offer != null">{{ money(round.offer) }}</em>
+          <em v-else-if="round.offers && round.offers.length">{{ money(round.offers[0].amount) }}</em>
+        </article>
+      </div>
+    </section>
+  `
+}

@@ -307,7 +307,7 @@
             style="text-align: center; margin-bottom: 10px; padding: 10px 0"
           >
             <button
-              v-if="canBecomeJudge"
+              v-if="canBecomeJudge()"
               class="ghost-button"
               type="button"
               @click="chooseJudge"
@@ -1008,8 +1008,8 @@ const JudgePanel = {
         <strong>{{ currentOffer == null ? '-' : money(currentOffer) }}</strong>
       </div>
       <div class="offer-actions" v-if="phase === 'offer' && !hideActions">
-        <button class="primary-button" type="button" :disabled="disabled" @click="$emit('accept')">出售</button>'
-        <button class="ghost-button" type="button" :disabled="disabled" @click="$emit('reject')">不出售</button>'
+        <button class="primary-button" type="button" :disabled="disabled" @click="$emit('accept')">出售</button>
+        <button class="ghost-button" type="button" :disabled="disabled" @click="$emit('reject')">不出售</button>
       </div>
       <p v-if="decisionNote" class="note">{{ decisionNote }}</p>
       <div class="round-list">
@@ -1063,7 +1063,7 @@ const PlayerPanel = {
           <div class="player-meta">
             <span>密码箱：{{ player.selectedBoxId ? player.selectedBoxId + '号' : player.hasPendingChoice ? '判定中' : player.isJudge ? '裁判' : '未选择' }}</span>
             <span>金额：{{ money(player.balance) }}</span>
-            <span>状态：{{ player.status === 'sold' ? '已出售' : '游戏中' }}</span>'
+            <span>状态：{{ player.status === 'sold' ? '已出售' : '游戏中' }}</span>
             <span>历史：{{ player.openedHistory.length ? openedHistoryText(player) : '-' }}</span>
           </div>
         </article>
@@ -1375,7 +1375,10 @@ export default {
     },
     "room.phase"(val) {
       console.log("DEBUG room.phase =>", val);
-      this.showModal = val === "offer" && !(this.you && this.you.isJudge) && !(this.you && this.you.status === "sold");
+      this.showModal =
+        val === "offer" &&
+        !(this.you && this.you.isJudge) &&
+        !(this.you && this.you.status === "sold");
       if (val === "judge_offer" && this.room && this.room.smartOffer != null) {
         this.judgeOfferAmount = this.room.smartOffer;
       }
